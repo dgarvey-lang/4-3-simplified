@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-3 Graphing from Standard Form (Simplified)</title>
+<style>
+:root { --bg:#f5f7f9; --paper:#fff; --ink:#1d2a33; --muted:#5b6b76; --line:#d3dce2; --grid:#e3e9ed; --axis:#8a9aa5;
+  --blue:#1f6fd1; --blue-soft:#e3eefb; --good:#1f8a4c; --good-soft:#e2f4e9; --bad:#b8432f; --bad-soft:#fbe7e3; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12181d; --paper:#1a232a; --ink:#e6edf2; --muted:#9aaab5; --line:#2c3a44;
+  --grid:#26323b; --axis:#5d6f7b; --blue:#6aa8f5; --blue-soft:#1d3149; --good:#5cc98a; --good-soft:#17352a; --bad:#f08a76; --bad-soft:#3d221d; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:20px/1.5 system-ui, sans-serif; }
+.wrap { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:28px; margin:0 0 4px; }
+h2 { font-size:22px; margin:0 0 10px; }
+.card { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0; }
+.big { font-size:28px; font-weight:700; text-align:center; margin:8px 0; }
+.box { background:var(--blue-soft); border-radius:10px; padding:12px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:17px; }
+p { margin:8px 0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+input { width:4em; font:inherit; padding:4px 8px; border:2px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); text-align:center; }
+input.ok { border-color:var(--good); background:var(--good-soft); }
+input.no { border-color:var(--bad); background:var(--bad-soft); }
+button { font:inherit; background:var(--blue); color:var(--paper); border:0; border-radius:8px; padding:8px 20px; cursor:pointer; }
+.fb { font-weight:700; min-height:1.5em; }
+.fb.ok { color:var(--good); } .fb.no { color:var(--bad); }
+canvas { display:block; width:100%; max-width:360px; aspect-ratio:1; margin:10px auto 0; border:1px solid var(--line); border-radius:8px; }
+ol { padding-left:24px; margin:8px 0; } li { margin:4px 0; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>4-3 Graphing from Standard Form</h1>
+<p class="muted">Standard form: y = ax² + bx + c</p>
+
+<div class="card">
+  <h2>The 4 steps</h2>
+  <ol>
+    <li><b>Find a, b, c.</b></li>
+    <li><b>Vertex x:</b> x = −b ÷ (2a)</li>
+    <li><b>Vertex y:</b> put x back into the equation.</li>
+    <li><b>Graph:</b> plot the vertex, then on both sides go over 1 up a, and over 2 up 4a.</li>
+  </ol>
+  <p class="muted">Check: c is where the graph crosses the y-axis, (0, c).</p>
+</div>
+
+<div class="card">
+  <h2>Example: y = x² + 10x + 22</h2>
+  <div class="box">1. a = 1, b = 10, c = 22</div>
+  <div class="box">2. x = −10 ÷ (2 · 1) = <b>−5</b></div>
+  <div class="box">3. y = (−5)² + 10(−5) + 22 = 25 − 50 + 22 = <b>−3</b></div>
+  <p class="big">Vertex: (−5, −3)</p>
+  <canvas data-eq="1,10,22"></canvas>
+</div>
+
+<div id="practice"></div>
+
+</div>
+
+<script>
+const PROBS = [[2, 4, 2], [-1, -6, -5]];
+
+const n = v => (v < 0 ? "−" : "") + Math.abs(v);
+const eq = (a, b, c) => "y = " + (a === 1 ? "" : a === -1 ? "−" : n(a)) + "x² " + (b < 0 ? "− " : "+ ") + Math.abs(b) + "x " + (c < 0 ? "− " : "+ ") + Math.abs(c);
+const num = s => +String(s).trim().replace(/−/g, "-");
+
+function draw(cv, a, b, c) {
+  const h = -b / (2 * a), k = a * h * h + b * h + c;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const r = cv.getBoundingClientRect(), W = r.width, d = devicePixelRatio || 1;
+  cv.width = cv.height = W * d;
+  const g = cv.getContext("2d"); g.scale(d, d);
+  const R = 10, X = x => (x + R) / (2 * R) * W, Y = y => W - (y + R) / (2 * R) * W;
+  g.fillStyle = css("--paper"); g.fillRect(0, 0, W, W);
+  g.strokeStyle = css("--grid"); g.lineWidth = 1;
+  for (let i = -R; i <= R; i++) { g.beginPath(); g.moveTo(X(i), 0); g.lineTo(X(i), W); g.moveTo(0, Y(i)); g.lineTo(W, Y(i)); g.stroke(); }
+  g.strokeStyle = css("--axis"); g.lineWidth = 2;
+  g.beginPath(); g.moveTo(X(0), 0); g.lineTo(X(0), W); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.stroke();
+  g.strokeStyle = css("--blue"); g.lineWidth = 3; g.beginPath();
+  let first = true;
+  for (let px = 0; px <= W; px++) {
+    const x = px / W * 2 * R - R, y = a * x * x + b * x + c;
+    if (Math.abs(y) > R + 1) { first = true; continue; }
+    first ? g.moveTo(px, Y(y)) : g.lineTo(px, Y(y)); first = false;
+  }
+  g.stroke();
+  g.fillStyle = css("--ink");
+  for (const dx of [-2, -1, 0, 1, 2]) {
+    const y = k + a * dx * dx;
+    if (Math.abs(y) <= R) { g.beginPath(); g.arc(X(h + dx), Y(y), dx ? 5 : 7, 0, 7); g.fill(); }
+  }
+}
+
+const box = document.getElementById("practice");
+PROBS.forEach(([a, b, c], i) => {
+  const h = -b / (2 * a), k = a * h * h + b * h + c, p = "p" + i;
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<h2>Practice ${i + 1}: ${eq(a, b, c)}</h2>
+    <div class="row">a = <input id="${p}a" inputmode="numeric"> b = <input id="${p}b" inputmode="numeric"> c = <input id="${p}c" inputmode="numeric"></div>
+    <div class="row">Vertex x = <input id="${p}x" inputmode="numeric"></div>
+    <div class="row">Vertex y = <input id="${p}y" inputmode="numeric"></div>
+    <button>Check</button>
+    <p class="fb" aria-live="polite"></p>
+    <div hidden><p class="big">Vertex: (${n(h)}, ${n(k)})</p><canvas data-eq="${a},${b},${c}"></canvas></div>`;
+  box.appendChild(card);
+  const ans = { a, b, c, x: h, y: k };
+  card.querySelector("button").onclick = () => {
+    let all = true;
+    for (const key in ans) {
+      const inp = card.querySelector("#" + p + key), ok = num(inp.value) === ans[key] && inp.value.trim() !== "";
+      inp.className = ok ? "ok" : "no"; all = all && ok;
+    }
+    const fb = card.querySelector(".fb");
+    fb.className = "fb " + (all ? "ok" : "no");
+    fb.textContent = all ? "Yes! Here is the graph." : "Not yet. Fix the red boxes. Keep the signs!";
+    if (all) { card.querySelector("[hidden]").hidden = false; drawAll(); }
+  };
+});
+
+function drawAll() {
+  document.querySelectorAll("canvas").forEach(cv => {
+    if (cv.offsetParent) { const [a, b, c] = cv.dataset.eq.split(",").map(Number); draw(cv, a, b, c); }
+  });
+}
+addEventListener("resize", drawAll);
+drawAll();
+</script>
+</body>
+</html>
